@@ -1,24 +1,28 @@
 <?php
 /**
- * Theme updates from GitHub releases.
+ * Theme updates from GitHub.
  *
  * WordPress asks every installed theme for updates about twice a day. This
- * adds one server-side request to the GitHub API for the latest published
- * release of the theme's repository. When its tag (for example "1.5.6" or
- * "v1.5.6") is newer than the installed version, the normal Update button
- * appears under Dashboard > Updates and Appearance > Themes. Visitors' browsers
- * never contact GitHub, and nothing about the site is sent beyond a plain
- * request with a generic User-Agent.
+ * adds one server-side request for style.css on the main branch of the theme's
+ * public GitHub repository. When the Version line there is higher than the
+ * installed version, the normal Update button appears under Dashboard >
+ * Updates and Appearance > Themes, and it installs that branch's zip.
+ * To ship a new version: raise "Version:" in style.css and push to main.
+ * Visitors' browsers never contact GitHub, and the request carries no site
+ * details beyond a generic User-Agent.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 if ( ! defined( 'IAO_UPDATE_REPO' ) ) {
     define( 'IAO_UPDATE_REPO', 'pkohtz/ink-and-ornament' );
 }
+if ( ! defined( 'IAO_UPDATE_BRANCH' ) ) {
+    define( 'IAO_UPDATE_BRANCH', 'main' );
+}
 
 /**
- * Latest published GitHub release, cached. Returns an array with version,
- * package and url, or an empty array when there is none or GitHub failed.
+ * Newest version on GitHub, cached. Returns an array with version, package
+ * and url, or an empty array when GitHub could not be read.
  */
 function iao_latest_release( $force = false ) {
     $cache_key = 'iao_github_release';
@@ -28,29 +32,23 @@ function iao_latest_release( $force = false ) {
     }
 
     $release  = array();
+    $branch   = rawurlencode( IAO_UPDATE_BRANCH );
     $response = wp_remote_get(
-        'https://api.github.com/repos/' . IAO_UPDATE_REPO . '/releases/latest',
+        'https://raw.githubusercontent.com/' . IAO_UPDATE_REPO . '/' . $branch . '/style.css',
         array(
-            'timeout' => 10,
-            'headers' => array(
-                'Accept'     => 'application/vnd.github+json',
-                'User-Agent' => 'Ink-and-Ornament-theme-updater',
-            ),
+            'timeout'    => 10,
+            'user-agent' => 'Ink-and-Ornament-theme-updater',
         )
     );
 
     if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
-        $data = json_decode( wp_remote_retrieve_body( $response ), true );
-        if ( is_array( $data ) && ! empty( $data['tag_name'] ) && ! empty( $data['zipball_url'] )
-            && empty( $data['draft'] ) && empty( $data['prerelease'] ) ) {
-            $version = ltrim( (string) $data['tag_name'], 'vV' );
-            if ( preg_match( '/^\d+(\.\d+)*$/', $version ) ) {
-                $release = array(
-                    'version' => $version,
-                    'package' => esc_url_raw( $data['zipball_url'] ),
-                    'url'     => isset( $data['html_url'] ) ? esc_url_raw( $data['html_url'] ) : '',
-                );
-            }
+        $head = substr( wp_remote_retrieve_body( $response ), 0, 4096 );
+        if ( preg_match( '/^[ \t\/*#@]*Version:\s*([0-9]+(?:\.[0-9]+)*)\s*$/mi', $head, $m ) ) {
+            $release = array(
+                'version' => $m[1],
+                'package' => 'https://github.com/' . IAO_UPDATE_REPO . '/archive/refs/heads/' . $branch . '.zip',
+                'url'     => 'https://github.com/' . IAO_UPDATE_REPO . '/commits/' . $branch,
+            );
         }
     }
 
@@ -97,7 +95,7 @@ function iao_check_for_update( $transient ) {
 add_filter( 'pre_set_site_transient_update_themes', 'iao_check_for_update' );
 
 /**
- * GitHub's zip unpacks into a folder like "pkohtz-ink-and-ornament-1a2b3c4".
+ * GitHub's zip unpacks into a folder like "ink-and-ornament-main".
  * Rename it to the installed theme's folder so the update replaces this theme
  * instead of installing a second copy.
  */
