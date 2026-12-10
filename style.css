@@ -2,7 +2,7 @@
 Theme Name: Ink & Ornament
 Author: Phil
 Description: An antique personal journal with a carefully typeset long masthead, locally bundled literary fonts, narrow reading columns, and featured images shown as book covers or full-column photographs. No sharing tools, analytics, external assets, or required plugins.
-Version: 1.5.5
+Version: 1.6.0
 Requires at least: 6.0
 Requires PHP: 7.4
 License: GNU General Public License v2 or later
@@ -241,4 +241,44 @@ textarea { width:100%; min-height:140px; }
     .journal-entry { break-inside:auto; }
     .entry-heading { break-after:avoid; }
     a { text-decoration:none; }
+}
+
+/* 1.6: the book list (template-books.php) and books named in an entry. */
+.book-tally { font:10px/1.5 var(--sans); letter-spacing:1.6px; text-transform:uppercase; margin:30px 0 9px; }
+.book-tally-sep { margin:0 8px; color:var(--muted); }
+.book-progress { height:3px; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); margin:0 0 20px; }
+.book-progress span { display:block; height:1px; background:var(--accent); }
+.book-shelves { display:flex; flex-wrap:wrap; gap:4px 20px; font:10px/1.6 var(--sans); letter-spacing:1.1px; text-transform:uppercase; padding-bottom:12px; margin-bottom:6px; border-bottom:3px double var(--ink); }
+.book-shelves a { text-decoration:none; color:var(--muted); }
+.book-shelves a[aria-current] { color:var(--ink); text-decoration:underline; }
+.book-shelf-count { font-size:9px; letter-spacing:.5px; color:var(--muted); }
+.book-ledger { list-style:none; margin:0; padding:0; }
+.book { display:grid; grid-template-columns:2.6em minmax(0,1fr) auto; gap:0 12px; align-items:baseline; padding:7px 0 6px; border-bottom:1px dotted var(--rule); scroll-margin-top:24px; }
+.book:target { background:linear-gradient(90deg,transparent,rgba(0,0,0,.04) 20%,rgba(0,0,0,.04) 80%,transparent); }
+.book-number { font:10px/1.5 var(--sans); color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; }
+.book-title { font:italic 500 20px/1.25 var(--display); }
+.book-author { display:inline-block; margin-left:.6em; font-size:13px; color:var(--muted); }
+.book-entries { display:block; font:11px/1.6 var(--sans); margin-top:2px; }
+.book-entries a { color:var(--accent); }
+.book-status { font:9px/1.5 var(--sans); letter-spacing:1.3px; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+.book-read .book-number,.book-read .book-status { color:var(--accent); }
+.book-reading .book-status { color:var(--ink); font-weight:600; }
+.book-reading .book-title:before { content:"❧ "; font-style:normal; color:var(--accent); }
+.book-year { letter-spacing:.5px; }
+.book-empty { font-style:italic; color:var(--muted); margin-top:24px; }
+.book-list-page { border-bottom:0; }
+.entry-books { margin:0 0 10px; }
+.entry-books-label { display:block; font-size:9px; letter-spacing:1.3px; text-transform:uppercase; }
+.entry-books cite { font-style:italic; }
+.entry-book-number { font-size:10px; }
+.sidebar-widget .reading-book+.reading-book { margin-top:18px; }
+@media(max-width:420px) {
+    .book { grid-template-columns:2.2em minmax(0,1fr); }
+    .book-status { grid-column:2; }
+    .book-title { font-size:18px; }
+    .book-author { display:block; margin-left:0; }
+}
+@media print {
+    .book-shelves,.book-progress { display:none; }
+    .book { break-inside:avoid; }
 }

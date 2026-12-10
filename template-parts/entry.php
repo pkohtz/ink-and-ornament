@@ -47,5 +47,5 @@ $show_image = ! $is_page && has_post_thumbnail() && ! post_password_required();
             <?php endif; ?>
         </footer>
     <?php endif; ?>
-    <?php if ( $singular && ! $is_page && ! post_password_required() ) : ?><footer class="entry-taxonomy"><?php the_category( ', ' ); ?><?php the_tags( '<span class="entry-tags">', ', ', '</span>' ); ?></footer><?php endif; ?>
+    <?php if ( $singular && ! $is_page && ! post_password_required() ) : ?><footer class="entry-taxonomy"><?php iao_entry_books_footer(); ?><?php the_category( ', ' ); ?><?php the_tags( '<span class="entry-tags">', ', ', '</span>' ); ?></footer><?php endif; ?>
 </article>

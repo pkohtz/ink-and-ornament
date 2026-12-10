@@ -3,6 +3,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once get_template_directory() . '/inc/class-iao-reading-widget.php';
 require_once get_template_directory() . '/inc/updates.php';
+require_once get_template_directory() . '/inc/books.php';
 
 function iao_widgets() {
     register_sidebar( array(
