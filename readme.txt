@@ -128,6 +128,9 @@ The blog page loads a small local script that reads the public heading file
 from the same site. It sends no credentials and stores nothing on the reader's
 device. WordPress's local comment-reply script loads only when threaded
 replies are enabled on an individual entry with comments open.
+Since 1.5.5 your server (never a visitor's browser) asks GitHub's API about
+twice a day whether a newer release of the theme exists. The request carries
+no site details beyond a generic User-Agent.
 
 Existing plugins, hosting services, embedded videos, and post content can
 still make external requests or collect data. The theme does not change
@@ -141,6 +144,11 @@ see the license files under assets/fonts. Fonts are distributed unmodified.
 The screenshot uses fictional sample text, a sample book cover drawn for
 the theme, and sample widget and calendar content. None of it is installed
 into your blog.
+
+CHANGES IN 1.5.5
+- Theme updates: new versions published as GitHub releases of
+  pkohtz/ink-and-ornament now appear as a normal Update button under
+  Dashboard > Updates. No plugin needed.
 
 CHANGES IN 1.5.4
 - Original palette: fixed button and skip-link text that could disappear.
