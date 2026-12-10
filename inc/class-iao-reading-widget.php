@@ -60,10 +60,10 @@ class IAO_Reading_Widget extends WP_Widget {
         }
         echo '<p class="reading-book-title">';
         if ( $link ) { echo '<a href="' . esc_url( $link ) . '">'; }
-        echo esc_html( $book['title'] );
+        echo esc_html( iao_reading_title( $book['title'] ) );
         if ( $link ) { echo '</a>'; }
         echo '</p>';
-        if ( $book['author'] ) { echo '<p class="reading-book-author">' . esc_html( $book['author'] ) . '</p>'; }
+        if ( $book['author'] ) { echo '<p class="reading-book-author">' . esc_html( iao_reading_author( $book['author'] ) ) . '</p>'; }
         echo '</div>';
     }
 

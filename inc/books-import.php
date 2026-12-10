@@ -11,6 +11,8 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+if ( ! defined( 'IAO_IMPORT_BATCH' ) ) { define( 'IAO_IMPORT_BATCH', 150 ); }
+
 function iao_import_menu() {
     add_submenu_page( 'edit.php?post_type=iao_book', __( 'Import a book list', 'ink-and-ornament' ), __( 'Import list', 'ink-and-ornament' ), 'edit_posts', 'iao-import-books', 'iao_import_page' );
 }
@@ -193,10 +195,21 @@ function iao_import_page() {
         if ( ! is_array( $stored ) || ! hash_equals( $stored['token'], $given ) ) {
             $error = __( 'That preview has expired. Please paste or upload the list again.', 'ink-and-ornament' );
         } else {
-            delete_transient( $transient );
-            $created = iao_run_import( iao_plan_import( $stored['rows'] ) );
-            /* translators: %s: number of books. */
-            $message = sprintf( _n( '%s book was added to your list.', '%s books were added to your list.', $created, 'ink-and-ornament' ), number_format_i18n( $created ) );
+            // Import in batches so a long list never runs into the host's time limit.
+            $offset = isset( $stored['offset'] ) ? (int) $stored['offset'] : 0;
+            $batch = array_slice( $stored['rows'], $offset, IAO_IMPORT_BATCH );
+            $stored['created'] = ( isset( $stored['created'] ) ? (int) $stored['created'] : 0 ) + iao_run_import( iao_plan_import( $batch ) );
+            $stored['offset'] = $offset + count( $batch );
+            if ( $stored['offset'] < count( $stored['rows'] ) ) {
+                set_transient( $transient, $stored, HOUR_IN_SECONDS );
+                $token = $stored['token'];
+                $step = 'continue';
+            } else {
+                delete_transient( $transient );
+                $created = $stored['created'];
+                /* translators: %s: number of books. */
+                $message = sprintf( _n( '%s book was added to your list.', '%s books were added to your list.', $created, 'ink-and-ornament' ), number_format_i18n( $created ) );
+            }
         }
     } elseif ( isset( $_POST['iao_import_preview'] ) ) {
         check_admin_referer( 'iao_import_preview' );
@@ -235,7 +248,19 @@ function iao_import_page() {
         <?php if ( $message ) : ?><div class="notice notice-success"><p><?php echo esc_html( $message ); ?> <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=iao_book' ) ); ?>"><?php esc_html_e( 'See all books', 'ink-and-ornament' ); ?></a></p></div><?php endif; ?>
         <?php if ( $error ) : ?><div class="notice notice-error"><p><?php echo esc_html( $error ); ?></p></div><?php endif; ?>
 
-        <?php if ( 'preview' === $step ) :
+        <?php if ( 'continue' === $step ) : ?>
+            <p><?php
+                /* translators: 1: rows done, 2: rows in the list. */
+                echo esc_html( sprintf( __( 'Working through the list: %1$s of %2$s done. The next part starts by itself; if it does not, click Continue.', 'ink-and-ornament' ), number_format_i18n( $stored['offset'] ), number_format_i18n( count( $stored['rows'] ) ) ) );
+            ?></p>
+            <form method="post" id="iao-import-continue">
+                <?php wp_nonce_field( 'iao_import_confirm' ); ?>
+                <input type="hidden" name="iao_import_token" value="<?php echo esc_attr( $token ); ?>">
+                <input type="hidden" name="iao_import_confirm" value="1">
+                <?php submit_button( __( 'Continue', 'ink-and-ornament' ), 'primary', 'iao_import_continue', false ); ?>
+            </form>
+            <script>document.getElementById('iao-import-continue').submit();</script>
+        <?php elseif ( 'preview' === $step ) :
             $new = array_filter( $plan, function ( $row ) { return '' === $row['skip']; } );
             $dupes = count( $plan ) - count( $new );
             ?>

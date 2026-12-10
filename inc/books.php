@@ -193,6 +193,18 @@ function iao_book_number_label( $book ) {
     /* translators: %s: the book's number in the reading list. */
     return $book['number'] ? sprintf( __( 'No. %s', 'ink-and-ornament' ), number_format_i18n( $book['number'] ) ) : '';
 }
+/**
+ * Catalogue order ("Hitchhiker's Guide to the Galaxy, The"; "Adams, Douglas") reads well in
+ * the alphabetical list. In a sentence, such as under an entry, use reading order instead.
+ */
+function iao_reading_title( $title ) {
+    return preg_match( '/^(.+),\s*(The|A|An)$/u', $title, $m ) ? $m[2] . ' ' . $m[1] : $title;
+}
+function iao_reading_author( $author ) {
+    $parts = explode( ',', $author );
+    return 2 === count( $parts ) && '' !== trim( $parts[1] ) ? trim( $parts[1] ) . ' ' . trim( $parts[0] ) : $author;
+}
+
 /** Plain one-line label used in the dashboard pickers. */
 function iao_book_picker_label( $book ) {
     $label = $book['title'];
@@ -576,11 +588,11 @@ function iao_entry_books_footer() {
     $list_url = iao_book_list_url();
     $parts = array();
     foreach ( $books as $book ) {
-        $title = '<cite>' . esc_html( $book['title'] ) . '</cite>';
+        $title = '<cite>' . esc_html( iao_reading_title( $book['title'] ) ) . '</cite>';
         if ( $list_url ) { $title = '<a href="' . esc_url( $list_url . '#' . iao_book_anchor( $book ) ) . '">' . $title . '</a>'; }
         $line = $title;
         /* translators: %s: author name. */
-        if ( $book['author'] ) { $line .= ' ' . esc_html( sprintf( __( 'by %s', 'ink-and-ornament' ), $book['author'] ) ); }
+        if ( $book['author'] ) { $line .= ' ' . esc_html( sprintf( __( 'by %s', 'ink-and-ornament' ), iao_reading_author( $book['author'] ) ) ); }
         if ( $book['number'] ) { $line = '<span class="entry-book-number">' . esc_html( iao_book_number_label( $book ) ) . '</span> ' . $line; }
         $parts[] = $line;
     }

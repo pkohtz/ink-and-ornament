@@ -1,5 +1,5 @@
 === Ink & Ornament ===
-Version: 1.5.3
+Version: 1.6.0
 Requires at least: 6.0
 Requires PHP: 7.4
 License: GPL-2.0-or-later (theme); SIL OFL 1.1 (bundled fonts)
@@ -88,6 +88,39 @@ The Calendar widget (block or legacy) is styled to match the sidebar.
 Days that have an entry are shown in bold and underlined, and link to
 that day's entries. Today's date has a fine outline.
 
+BOOK LIST
+The dashboard has a Books menu. Each book has a title, author, number in
+the list, status (Not yet read, Currently reading, Read), optional started
+and finished dates, and an optional cover (the book's Featured image).
+Marking a book Currently reading or Read fills in today's date if empty.
+
+Change a status three ways: hover a book in Books > All books and click
+Mark: Reading or Mark: Read; tick several books and use the Bulk actions
+menu; or open the book and choose a status. The links above the list
+filter by status, and the search box matches titles and authors.
+
+Books > Import list adds many books at once from a CSV file or pasted
+lines (number, title, author, optional status). A preview comes first.
+Books already in the list are skipped, so importing twice does no harm.
+Long lists are imported in parts of 150, one after another.
+
+Link an entry to a book from either side: in the post editor's "Books in
+this entry" box, or in the book's "Entries about this book" box. Linked
+books are named at the foot of the entry.
+
+To show the list on the site, create a page, choose the Book list
+template (Page > Template), publish it and add it to your menu. The page's
+own text appears above a tally and the full numbered list, with each
+book's status and links to its entries. Readers can filter to Currently
+reading, Read, or Not yet read.
+
+In the Currently Reading widget, tick "Show the books marked Currently
+reading under Books" to show those books (cover, title, author) instead
+of a typed one. Each links to its latest entry.
+
+Books are stored in the WordPress database, not in the theme, so theme
+updates keep them. They are hidden (not deleted) if you switch themes.
+
 OPTIONAL SETTINGS
 Appearance > Customize > Ink & Ornament:
 - Every entry in full on the blog page (default), newest in full with older
@@ -144,6 +177,11 @@ see the license files under assets/fonts. Fonts are distributed unmodified.
 The screenshot uses fictional sample text, a sample book cover drawn for
 the theme, and sample widget and calendar content. None of it is installed
 into your blog.
+
+CHANGES IN 1.6.0
+- Books: a list of books with statuses, an importer, links between books
+  and entries, a Book list page template, and a Currently Reading widget
+  option that follows the list. See BOOK LIST.
 
 CHANGES IN 1.5.5
 - Theme updates: when the main branch of github.com/pkohtz/ink-and-ornament
